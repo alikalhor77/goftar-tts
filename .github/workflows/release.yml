@@ -1,0 +1,20 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - shell: pwsh
+        run: |
+          Copy-Item target\release\persian-tts.exe goftar-tts.exe
+          Compress-Archive goftar-tts.exe goftar-tts-windows.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: goftar-tts-windows.zip
